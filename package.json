@@ -1,0 +1,16 @@
+{
+  "name": "esports-tournament-dbms",
+  "version": "1.0.0",
+  "description": "eSports Tournament Management System (MySQL 3NF + Express + Rijksmuseum/Renaissance Gallery UI)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "init-db": "node src/scripts/initDb.js",
+    "run-queries": "node src/scripts/runQueries.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}

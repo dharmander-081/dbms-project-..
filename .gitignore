@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Local environment secrets (never commit passwords)
+.env
+
+# Local snapshots & export helper folder
+backups/
+github-upload/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
