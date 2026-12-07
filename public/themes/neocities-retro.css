@@ -1,0 +1,582 @@
+:root {
+  --win-bg: #c0c0c0;
+  --win-panel: #dfdfdf;
+  --win-white: #ffffff;
+  --win-dark: #404040;
+  --win-shadow: #808080;
+  --win-navy: #000080;
+  --win-navy-light: #1084d0;
+  --ink: #111111;
+  --ink-muted: #454545;
+  --link-blue: #0000cc;
+  --ok-bg: #d9f7dc;
+  --ok-text: #0b5a19;
+  --warn-bg: #fff6c2;
+  --warn-text: #6a4d00;
+  --bad-bg: #ffd6d6;
+  --bad-text: #8b0000;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: Verdana, Tahoma, 'MS Sans Serif', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  background-color: #090a14;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+/* ==========================================================================
+   NEOCITIES TILED WALLPAPERS (Changeable live from header!)
+   ========================================================================== */
+body[data-wallpaper="starfield"] {
+  background-color: #070812;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23070812'/%3E%3Crect x='14' y='18' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='76' y='12' width='1' height='1' fill='%2399bbff'/%3E%3Crect x='42' y='55' width='2' height='2' fill='%23ffe999'/%3E%3Crect x='98' y='44' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='22' y='92' width='1' height='1' fill='%23aaddff'/%3E%3Crect x='64' y='88' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='106' y='104' width='1' height='1' fill='%23ffccff'/%3E%3Crect x='8' y='64' width='1' height='1' fill='%238899cc'/%3E%3C/svg%3E");
+}
+
+body[data-wallpaper="grid"] {
+  background-color: #0b1628;
+  background-image:
+    linear-gradient(to right, rgba(64, 148, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(64, 148, 255, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+body[data-wallpaper="dither"] {
+  background-color: #14141c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='8' height='8' fill='%2314141c'/%3E%3Crect x='0' y='0' width='4' height='4' fill='%231b1b26'/%3E%3Crect x='4' y='4' width='4' height='4' fill='%231b1b26'/%3E%3C/svg%3E");
+}
+
+body[data-wallpaper="terminal"] {
+  background-color: #061108;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 255, 102, 0.06) 0px, rgba(0, 255, 102, 0.06) 1px, transparent 1px, transparent 4px),
+    radial-gradient(rgba(0, 255, 102, 0.12) 1px, transparent 1px);
+  background-size: 100% 4px, 16px 16px;
+}
+
+body[data-wallpaper="win98"] {
+  background-color: #008080;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%23008080'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23007575'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23008b8b'/%3E%3C/svg%3E");
+}
+
+body[data-wallpaper="archive"] {
+  background-color: #201c17;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%23201c17'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23433b30'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23383127'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 18px auto 24px;
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-white);
+  border-left: 2px solid var(--win-white);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* Retro OS Titlebar Header */
+.app-header {
+  padding: 4px;
+  background: var(--win-bg);
+  border-bottom: 2px solid var(--win-shadow);
+}
+
+.header-inner {
+  background: linear-gradient(90deg, var(--win-navy) 0%, var(--win-navy-light) 100%);
+  color: #ffffff;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.app-kicker {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: #ffff99;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.brand-block h1 {
+  font-size: 17px;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #e4f0ff;
+}
+
+.header-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.db-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: #0a0c18;
+  border: 1px inset #808080;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #66ff88;
+}
+
+.db-badge .dot {
+  width: 7px;
+  height: 7px;
+  background: #888;
+}
+
+.db-badge.connected .dot {
+  background: #00ff66;
+}
+
+.db-badge.error .dot {
+  background: #ff4444;
+}
+
+.theme-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  background: var(--win-bg);
+  color: var(--ink);
+  padding: 3px 6px;
+  border-top: 1px solid var(--win-white);
+  border-left: 1px solid var(--win-white);
+  border-right: 1px solid var(--win-dark);
+  border-bottom: 1px solid var(--win-dark);
+  font-size: 11px;
+}
+
+.theme-bar label {
+  font-weight: 700;
+}
+
+.theme-bar select,
+.theme-bar button {
+  font-size: 11px;
+  padding: 2px 5px;
+}
+
+/* Neocities Ticker Strip */
+.neo-ticker {
+  background: #0b0d14;
+  color: #99ffcc;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-white);
+  border-bottom: 1px solid var(--win-white);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.neo-ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: neoScroll 26s linear infinite;
+}
+
+.neo-ticker:hover .neo-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes neoScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Classic Win98 Folder Tabs */
+.main-tabs {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 8px 6px 0;
+}
+
+.nav-btn {
+  background: #b5b5b5;
+  color: var(--ink);
+  border-top: 2px solid var(--win-white);
+  border-left: 2px solid var(--win-white);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: none;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-btn:hover {
+  background: #d0d0d0;
+}
+
+.nav-btn.active {
+  background: var(--win-bg);
+  color: var(--win-navy);
+  padding-bottom: 7px;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Main Content Body */
+.container {
+  padding: 12px;
+  border-top: 2px solid var(--win-white);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kpi-box {
+  background: var(--win-white);
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-white);
+  border-bottom: 2px solid var(--win-white);
+  padding: 8px 10px;
+}
+
+.kpi-label {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.kpi-value {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--win-navy);
+  margin-top: 3px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.panel-card {
+  background: var(--win-panel);
+  border-top: 2px solid var(--win-white);
+  border-left: 2px solid var(--win-white);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+  margin: -4px -4px 10px;
+  background: #d0d4dc;
+  border-bottom: 1px solid var(--win-shadow);
+}
+
+.card-header h2 {
+  font-size: 13px;
+  color: var(--win-navy);
+}
+
+.meta-label {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #000080;
+  background: #ffffff;
+  border: 1px inset #808080;
+  padding: 1px 6px;
+}
+
+.muted {
+  color: var(--ink-muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+/* Retro Sunken Inputs & Raised 3D Buttons */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 7px;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+input, select {
+  background: var(--win-white);
+  color: var(--ink);
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-white);
+  border-bottom: 2px solid var(--win-white);
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+input:focus, select:focus {
+  outline: 1px dotted #000080;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-small {
+  background: var(--win-bg);
+  color: var(--ink);
+  border-top: 2px solid var(--win-white);
+  border-left: 2px solid var(--win-white);
+  border-right: 2px solid var(--win-dark);
+  border-bottom: 2px solid var(--win-dark);
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: #d8e2f3;
+  color: #000080;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.btn-secondary {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn-small {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-small:active {
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-white);
+  border-bottom: 2px solid var(--win-white);
+  transform: translate(1px, 1px);
+}
+
+.btn-danger {
+  color: var(--bad-text);
+}
+
+/* Sunken Retro Data Tables */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--win-white);
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-white);
+  border-bottom: 2px solid var(--win-white);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+th {
+  text-align: left;
+  padding: 5px 7px;
+  background: var(--win-bg);
+  color: var(--ink);
+  border-right: 1px solid var(--win-shadow);
+  border-bottom: 2px solid var(--win-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td {
+  padding: 4px 7px;
+  border-right: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: middle;
+}
+
+tbody tr:nth-child(even) td {
+  background: #f3f5fa;
+}
+
+tbody tr:hover td {
+  background: #dce8ff;
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: 'Courier New', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid #808080;
+  background: #eeeeee;
+}
+
+.pill.ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: #2e8b47;
+}
+
+.pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: #b58900;
+}
+
+.pill.bad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border-color: #b22222;
+}
+
+/* SQL Inspector */
+.sql-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.sql-code {
+  background: #0b0d14;
+  color: #99ffcc;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-white);
+  border-bottom: 2px solid var(--win-white);
+  padding: 9px;
+  font-family: 'Courier New', monospace;
+  font-size: 11.5px;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.toast {
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border: 2px solid #2e8b47;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toast.error {
+  border-color: #b22222;
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.toast.hidden {
+  display: none;
+}
+
+/* Neocities 88x31 Pixel Stamps Footer */
+.app-footer {
+  border-top: 2px solid var(--win-shadow);
+  background: var(--win-bg);
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.neo-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pixel-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  height: 28px;
+  padding: 0 7px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #222222;
+  border-bottom: 2px solid #222222;
+}
+
+.stamp-mysql { background: #003b57; color: #ffcf66; }
+.stamp-3nf   { background: #1e3f20; color: #9effa8; }
+.stamp-node  { background: #262626; color: #8be9fd; }
+.stamp-y2k   { background: #4a124a; color: #ffd1ff; }
+
+@media (max-width: 680px) {
+  .app-shell {
+    margin: 0;
+  }
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}

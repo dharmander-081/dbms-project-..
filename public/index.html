@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArenaDB — eSports Tournament Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <div class="app-kicker">DBMS Project · MySQL 8.0 · 3NF</div>
+          <h1>ArenaDB — eSports Tournament Hub</h1>
+          <p class="subtitle">Relational Database Command Nexus &amp; Operations Console</p>
+        </div>
+        <div class="header-actions">
+          <button id="backToHubBtn" class="btn-hub-return hidden" data-tab="overview">← Return to Hub</button>
+          <div class="db-badge" id="dbStatusBadge">
+            <span class="dot"></span>
+            <span id="dbStatusText">Connecting to MySQL...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <!-- TAB 1: CENTERPIECE HUB & OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hub-nexus" id="hubNexus" aria-label="Database Module Hub">
+          <div id="hubArrowLayer" class="hub-arrow-layer" aria-hidden="true">
+            <div id="hubArrow" class="hub-arrow">
+              <svg viewBox="0 0 42 22" width="42" height="22">
+                <line x1="2" y1="11" x2="31" y2="11" stroke="#d4ff00" stroke-width="4" stroke-linecap="round" />
+                <polygon points="27,3 41,11 27,19" fill="#ff4824" stroke="#0d153a" stroke-width="1.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="hub-wing hub-left">
+            <button class="hub-node nav-trigger" data-tab="games">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">01 · CATALOG</span>
+              <strong>Games &amp; Categories</strong>
+              <small id="hubStatGames">Hosted titles &amp; genres</small>
+            </button>
+            <button class="hub-node nav-trigger" data-tab="players">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">02 · PROFILES</span>
+              <strong>Players &amp; Ratings</strong>
+              <small id="hubStatPlayers">Skill ELO &amp; profiles</small>
+            </button>
+            <button class="hub-node nav-trigger" data-tab="teams">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">03 · SQUADS</span>
+              <strong>Teams &amp; Rosters</strong>
+              <small id="hubStatTeams">Captains &amp; transfers</small>
+            </button>
+          </div>
+
+          <div class="hub-center-col">
+            <div class="hub-core" id="hubCore">
+              <div class="core-ring">ESPORTS_DB · 3NF NEXUS</div>
+              <h2>Command Centerpiece</h2>
+              <p>Click any target — arrow strikes &amp; opens module</p>
+              <div class="core-telemetry" id="hubCoreTelemetry">
+                <div><span>Players</span><strong id="corePlayers">—</strong></div>
+                <div><span>Teams</span><strong id="coreTeams">—</strong></div>
+                <div><span>Events</span><strong id="coreTournaments">—</strong></div>
+                <div><span>Prize Pool</span><strong id="corePool">—</strong></div>
+              </div>
+            </div>
+            <button class="hub-node hub-sql-anchor nav-trigger" data-tab="sql">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">07 · QUERY ENGINE</span>
+              <strong>Live SQL Inspector</strong>
+              <small>Run 22-query suite &amp; rollback proof</small>
+            </button>
+          </div>
+
+          <div class="hub-wing hub-right">
+            <button class="hub-node nav-trigger" data-tab="tournaments">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">04 · BRACKETS</span>
+              <strong>Tournaments &amp; Entries</strong>
+              <small id="hubStatTours">Solo/Team registrations</small>
+            </button>
+            <button class="hub-node nav-trigger" data-tab="matches">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">05 · ACID TXN</span>
+              <strong>Matches &amp; Results</strong>
+              <small id="hubStatMatches">Schedules &amp; atomic scoring</small>
+            </button>
+            <button class="hub-node nav-trigger" data-tab="leaderboards">
+              <span class="target-ring" aria-hidden="true"></span>
+              <span class="node-code">06 · STANDINGS</span>
+              <strong>Leaderboards &amp; Prizes</strong>
+              <small>SQL Views, history &amp; payouts</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Upcoming Match Schedule</h2>
+              <span class="meta-label">Table: matches</span>
+            </div>
+            <div id="overviewUpcoming" class="table-wrap"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Recent Prize Payouts</h2>
+              <span class="meta-label">Table: prize_rewards</span>
+            </div>
+            <div id="overviewWinners" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1B: GAMES & CATEGORIES -->
+      <section id="tab-games" class="tab-panel">
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Add Hosted Game</h2>
+              <span class="meta-label">INSERT INTO games</span>
+            </div>
+            <form id="gameForm" class="form-grid">
+              <input name="title" placeholder="Game Title (unique)*" required />
+              <select name="category_id" id="gameCategorySelect" required></select>
+              <input name="publisher" placeholder="Publisher / Studio*" required />
+              <input name="release_year" type="number" min="1990" max="2035" value="2024" placeholder="Release Year*" required />
+              <input name="team_size_required" type="number" min="1" max="10" value="5" placeholder="Team Size (1=Solo, 5=5v5)*" required />
+              <input name="platform" value="PC" placeholder="Platform (e.g. PC / Console)*" required />
+              <button type="submit" class="btn-primary">Add Game</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Add Game Category</h2>
+              <span class="meta-label">INSERT INTO game_categories</span>
+            </div>
+            <form id="categoryForm" class="form-grid">
+              <input name="category_name" placeholder="Category Name (e.g. Sports Sim)*" required />
+              <input name="genre_focus" placeholder="Genre Focus (e.g. 1v1 / 2v2 Arena)*" required />
+              <input name="description" placeholder="Short Description*" required />
+              <button type="submit" class="btn-secondary">Add Category</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Hosted Games Catalog</h2>
+            <div class="filter-bar">
+              <input id="gameSearch" placeholder="Search title, publisher, platform..." />
+              <select id="gameCategoryFilter">
+                <option value="">All Categories</option>
+              </select>
+              <button id="gameFilterBtn" class="btn-secondary">Filter</button>
+            </div>
+          </div>
+          <div id="gamesTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Game Categories</h2>
+            <span class="meta-label">Table: game_categories (3NF)</span>
+          </div>
+          <div id="categoriesTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PLAYERS CRUD -->
+      <section id="tab-players" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Register New Player</h2>
+            <span class="meta-label">INSERT INTO players</span>
+          </div>
+          <form id="playerForm" class="form-grid">
+            <input name="gamertag" placeholder="Gamertag (unique)*" required />
+            <input name="full_name" placeholder="Full Name*" required />
+            <input name="email" type="email" placeholder="Email (unique)*" required />
+            <input name="country" placeholder="Country*" required />
+            <input name="primary_role" placeholder="Primary Role (e.g. Duelist)*" required />
+            <input name="skill_rating" type="number" min="100" max="5000" value="1800" placeholder="Skill Rating (100-5000)" />
+            <button type="submit" class="btn-primary">Add Player</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Player Profiles</h2>
+            <div class="filter-bar">
+              <input id="playerSearch" placeholder="Search gamertag, name, role..." />
+              <select id="playerStatusFilter">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="SUSPENDED">SUSPENDED</option>
+                <option value="RETIRED">RETIRED</option>
+              </select>
+              <button id="playerFilterBtn" class="btn-secondary">Filter</button>
+            </div>
+          </div>
+          <div id="playersTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card hidden" id="playerCareerCard">
+          <div class="card-header">
+            <h2 id="playerCareerTitle">Player Career &amp; Performance History</h2>
+            <button class="btn-small" onclick="document.getElementById('playerCareerCard').classList.add('hidden')">Close</button>
+          </div>
+          <div id="playerCareerBody"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TEAMS & ROSTERS -->
+      <section id="tab-teams" class="tab-panel">
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Create New Team</h2>
+              <span class="meta-label">TX: teams + team_members</span>
+            </div>
+            <form id="teamForm" class="form-grid">
+              <input name="team_name" placeholder="Team Name*" required />
+              <input name="team_tag" placeholder="Tag (e.g. NRG)*" maxlength="12" required />
+              <select name="captain_id" id="teamCaptainSelect" required></select>
+              <input name="region" placeholder="Region (e.g. EU-West)*" required />
+              <button type="submit" class="btn-primary">Create Team</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Assign Player to Team Roster</h2>
+              <span class="meta-label">INSERT INTO team_members</span>
+            </div>
+            <form id="memberForm" class="form-grid">
+              <select name="team_id" id="memberTeamSelect" required></select>
+              <select name="player_id" id="memberPlayerSelect" required></select>
+              <input name="member_role" placeholder="Squad Role (e.g. Support)*" required />
+              <button type="submit" class="btn-secondary">Add to Roster</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Registered Teams</h2>
+              <span class="meta-label">Click a team to inspect roster</span>
+            </div>
+            <div id="teamsTable" class="table-wrap"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2 id="rosterTitle">Team Roster &amp; History</h2>
+              <span class="meta-label">Table: team_members</span>
+            </div>
+            <div id="rosterTable" class="table-wrap"><p class="muted">Select a team on the left to view active and former members.</p></div>
+          </div>
+        </div>
+
+        <div class="panel-card hidden" id="teamCareerCard">
+          <div class="card-header">
+            <h2 id="teamCareerTitle">Team Match History &amp; Prizes</h2>
+            <button class="btn-small" onclick="document.getElementById('teamCareerCard').classList.add('hidden')">Close</button>
+          </div>
+          <div id="teamCareerBody"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TOURNAMENTS & REGISTRATIONS -->
+      <section id="tab-tournaments" class="tab-panel">
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Create Tournament</h2>
+              <span class="meta-label">INSERT INTO tournaments</span>
+            </div>
+            <form id="tournamentForm" class="form-grid">
+              <input name="tournament_name" placeholder="Tournament Name*" required />
+              <select name="game_id" id="tourGameSelect" required></select>
+              <select name="format_type" required>
+                <option value="TEAM">TEAM</option>
+                <option value="SOLO">SOLO</option>
+              </select>
+              <select name="bracket_type" required>
+                <option value="SINGLE_ELIMINATION">SINGLE_ELIMINATION</option>
+                <option value="ROUND_ROBIN">ROUND_ROBIN</option>
+                <option value="SWISS">SWISS</option>
+              </select>
+              <input name="venue_or_region" placeholder="Venue / Region*" required />
+              <input name="start_date" type="datetime-local" required />
+              <input name="end_date" type="datetime-local" required />
+              <input name="max_participants" type="number" min="2" value="8" placeholder="Max Participants" />
+              <input name="entry_fee" type="number" min="0" step="0.01" value="50" placeholder="Entry Fee" />
+              <input name="total_prize_pool" type="number" min="0" step="0.01" value="10000" placeholder="Prize Pool" />
+              <button type="submit" class="btn-primary">Create Tournament</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Register Participant</h2>
+              <span class="meta-label">CHECK: team_id XOR player_id</span>
+            </div>
+            <form id="regForm" class="form-grid">
+              <select name="tournament_id" id="regTourSelect" required></select>
+              <select name="team_id" id="regTeamSelect">
+                <option value="">-- Team (for TEAM format) --</option>
+              </select>
+              <select name="player_id" id="regPlayerSelect">
+                <option value="">-- Solo Player (for SOLO format) --</option>
+              </select>
+              <input name="seed_number" type="number" min="1" placeholder="Seed # (optional)" />
+              <button type="submit" class="btn-secondary">Confirm Registration</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Tournaments Catalog</h2>
+            <div class="filter-bar">
+              <select id="tourGameFilter">
+                <option value="">All Games</option>
+              </select>
+              <select id="tourStatusFilter">
+                <option value="">All Statuses</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="ONGOING">ONGOING</option>
+                <option value="REGISTRATION_OPEN">REGISTRATION_OPEN</option>
+                <option value="UPCOMING">UPCOMING</option>
+              </select>
+              <select id="tourFormatFilter">
+                <option value="">All Formats</option>
+                <option value="TEAM">TEAM</option>
+                <option value="SOLO">SOLO</option>
+              </select>
+              <button id="tourFilterBtn" class="btn-secondary">Filter</button>
+            </div>
+          </div>
+          <div id="tournamentsTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2 id="regListTitle">Tournament Registrations</h2>
+            <span class="meta-label">Click Entries above to manage</span>
+          </div>
+          <div id="registrationsTable" class="table-wrap"><p class="muted">Select a tournament above to view or update its registrations.</p></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MATCHES & ACID RESULT TRANSACTION -->
+      <section id="tab-matches" class="tab-panel">
+        <div class="two-col">
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Schedule New Match</h2>
+              <span class="meta-label">INSERT INTO matches</span>
+            </div>
+            <form id="matchForm" class="form-grid">
+              <select name="tournament_id" id="matchTourSelect" required></select>
+              <input name="round_number" type="number" min="1" value="2" placeholder="Round #" required />
+              <input name="round_name" placeholder="Round Name (e.g. Semifinal)" required />
+              <input name="match_order" type="number" min="1" value="3" placeholder="Match Order #" required />
+              <input name="scheduled_time" type="datetime-local" required />
+              <input name="stream_url" placeholder="Stream URL (optional)" />
+              <button type="submit" class="btn-primary">Schedule Match</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="card-header">
+              <h2>Record Match Result (ACID Transaction)</h2>
+              <span class="meta-label">START TRANSACTION → COMMIT</span>
+            </div>
+            <form id="resultForm" class="form-grid">
+              <select name="match_id" id="resultMatchSelect" required></select>
+              <select name="winner_side" required>
+                <option value="SIDE_A">Winner: SIDE A</option>
+                <option value="SIDE_B">Winner: SIDE B</option>
+              </select>
+              <select name="side_a_reg_id" id="sideARegSelect" required></select>
+              <input name="side_a_score" type="number" min="0" value="2" placeholder="Side A Score" required />
+              <input name="side_a_points" type="number" min="0" value="25" placeholder="Side A Kills/Points" required />
+              <input name="side_a_rating" type="number" min="0" max="100" step="0.1" value="88.5" placeholder="Side A Perf (0-100)" required />
+              <select name="side_b_reg_id" id="sideBRegSelect" required></select>
+              <input name="side_b_score" type="number" min="0" value="1" placeholder="Side B Score" required />
+              <input name="side_b_points" type="number" min="0" value="18" placeholder="Side B Kills/Points" required />
+              <input name="side_b_rating" type="number" min="0" max="100" step="0.1" value="76.0" placeholder="Side B Perf (0-100)" required />
+              <button type="submit" class="btn-primary">Commit Match Result</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Matches &amp; Scoreboard</h2>
+            <div class="filter-bar">
+              <select id="matchTourFilter">
+                <option value="">All Tournaments</option>
+              </select>
+              <select id="matchStatusFilter">
+                <option value="">All Statuses</option>
+                <option value="COMPLETED">COMPLETED</option>
+                <option value="SCHEDULED">SCHEDULED</option>
+                <option value="LIVE">LIVE</option>
+                <option value="FORFEIT">FORFEIT</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+              <button id="matchFilterBtn" class="btn-secondary">Filter</button>
+            </div>
+          </div>
+          <div id="matchesTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: LEADERBOARDS, STANDINGS, PERFORMANCE & PRIZES -->
+      <section id="tab-leaderboards" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Tournament Standings</h2>
+            <div class="filter-bar">
+              <select id="standingsTourFilter">
+                <option value="">All Tournaments</option>
+              </select>
+              <button class="btn-small" id="exportStandingsCsv">Export CSV</button>
+              <span class="meta-label">SQL View: vw_tournament_standings</span>
+            </div>
+          </div>
+          <div id="standingsTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Global Team Leaderboard</h2>
+            <div class="filter-bar">
+              <button class="btn-small" id="exportTeamsCsv">Export CSV</button>
+              <span class="meta-label">SQL View: vw_team_leaderboard</span>
+            </div>
+          </div>
+          <div id="teamLeaderboardTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Global Player Leaderboard</h2>
+            <div class="filter-bar">
+              <button class="btn-small" id="exportPlayersCsv">Export CSV</button>
+              <span class="meta-label">SQL View: vw_player_leaderboard</span>
+            </div>
+          </div>
+          <div id="playerLeaderboardTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Create Prize Tier &amp; Award Winners</h2>
+            <span class="meta-label">INSERT / UPDATE prize_rewards</span>
+          </div>
+          <form id="prizeTierForm" class="form-grid" style="margin-bottom:14px;">
+            <select name="tournament_id" id="prizeTourSelect" required></select>
+            <input name="placement_rank" type="number" min="1" value="1" placeholder="Rank #*" required />
+            <input name="placement_label" placeholder="Label (e.g. 1st Place)*" required />
+            <input name="prize_amount" type="number" min="0" step="0.01" placeholder="Prize Amount ($)*" required />
+            <input name="reward_title" placeholder="Reward Title (e.g. Champions Trophy)*" required />
+            <button type="submit" class="btn-primary">Add Prize Tier</button>
+          </form>
+          <div id="prizesTable" class="table-wrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Chronological Performance History</h2>
+            <span class="meta-label">SQL View: vw_performance_history</span>
+          </div>
+          <div id="historyTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: LIVE SQL QUERY INSPECTOR -->
+      <section id="tab-sql" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header">
+            <h2>Live MySQL Query Inspector</h2>
+            <div class="filter-bar">
+              <button class="btn-secondary" id="rollbackDemoBtn">Test ACID Rollback</button>
+              <span class="meta-label">Execute SQL queries directly on esports_db</span>
+            </div>
+          </div>
+          <div class="sql-controls" id="sqlButtons"></div>
+          <pre id="sqlPreview" class="sql-code">Select a query above to execute it against live MySQL.</pre>
+          <div id="sqlMeta" class="muted" style="margin: 0.5rem 0;"></div>
+          <div id="sqlResultTable" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>ArenaDB · MySQL 8.0 Relational Backend · 10 Tables (3NF) &amp; 4 Analytical Views</span>
+    </footer>
+  </div>
+
+  <!-- Floating Bottom Command Dock -->
+  <nav class="command-dock" aria-label="Quick Module Dock">
+    <button class="dock-btn nav-trigger" data-tab="games">Games</button>
+    <button class="dock-btn nav-trigger" data-tab="players">Players</button>
+    <button class="dock-btn nav-trigger" data-tab="teams">Teams</button>
+    <button class="dock-btn dock-hub nav-trigger active" data-tab="overview">HUB</button>
+    <button class="dock-btn nav-trigger" data-tab="tournaments">Events</button>
+    <button class="dock-btn nav-trigger" data-tab="matches">Matches</button>
+    <button class="dock-btn nav-trigger" data-tab="leaderboards">Ranks</button>
+    <button class="dock-btn nav-trigger" data-tab="sql">SQL</button>
+  </nav>
+
+  <script src="/app.js"></script>
+</body>
+</html>
